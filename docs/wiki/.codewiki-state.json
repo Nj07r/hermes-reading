@@ -1,0 +1,8 @@
+{
+  "repo_name": "hermes-reading",
+  "source_path": ".",
+  "source_sha": "c739110797b0bcd0bad53d8f2a83b8ce1854430d",
+  "generated_at": "2026-11-14T13:46:51Z",
+  "generator": "hermes-agent code-wiki skill v0.2.0",
+  "modules_documented": ["reading_core.py", "reading_cli.py", "__init__.py+plugin.yaml", "dashboard/", "desktop/plugin.js", "page.html"]
+}

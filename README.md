@@ -92,6 +92,7 @@ inbox.
 
 - [Reference](docs/reference.md): commands, settings, files, Gmail scopes, page API.
 - [About Reading](docs/about-reading.md): how the parts work together, and why.
+- [Code wiki](docs/wiki/README.md): architecture, modules, API and diagrams for contributors.
 
 ## Privacy
 
