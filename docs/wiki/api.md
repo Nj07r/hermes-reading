@@ -65,7 +65,6 @@ The page sends `window.parent.postMessage({ type: "reading-call", seq, op, args 
 
 An unknown `op` gives the error `Reading: unknown op <op>`.
 
-NOTE: [docs/reference.md](../reference.md#desktop-page-bridge) describes an older bridge, `window.__readingHost`. The current code uses the messages on this page.
 
 ## Context reference
 

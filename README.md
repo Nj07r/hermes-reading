@@ -125,7 +125,7 @@ What Reading does, before you install it:
 ```bash
 git clone https://github.com/Nj07r/hermes-reading && cd hermes-reading
 ln -s "$PWD" ~/.hermes/plugins/reading
-~/.hermes/hermes-agent/venv/bin/python -m unittest discover -s tests
+PYTHONPATH=~/.hermes/hermes-agent ~/.hermes/hermes-agent/venv/bin/python -m unittest discover -s tests
 hermes plugins validate . && hermes plugins doctor . --ci
 ```
 

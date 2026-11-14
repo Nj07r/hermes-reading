@@ -85,14 +85,21 @@ searches the subjects and senders of the 100 newest emails in the label.
 
 ## Desktop page bridge
 
-`desktop/plugin.js` adds the route `/reading` and the sidebar row **Reading**. It shows `page.html` in a frame and puts `window.__readingHost` on the Desktop
-window. The page finds it as `parent.__readingHost`.
+`desktop/plugin.js` adds the route `/reading` and the sidebar row **Reading**. It gets `page.html`
+from the `page` call and shows it in the SDK's `SandboxedFrame`, which has an opaque origin and no
+access to the app. The plugin marks the page with `<meta name="reading-host" content="desktop">`.
+The `data-prefs` attribute of that tag holds the saved preferences.
 
-| Member | Effect |
+The page sends `{ type: 'reading-call', seq, op, args }` to the Desktop window with `postMessage`.
+The plugin accepts a message only from its own frame and replies with
+`{ type: 'reading-reply', seq, result }` or `{ type: 'reading-reply', seq, error }`.
+
+| Op | Effect |
 |---|---|
-| `call(name, id, method, body)` | The page API call, through the plugin REST door. |
+| `call(name, id, method, body)` | The page API call, through the plugin REST door. `name` must match `^[a-z_]+$`, and `method` must be `GET` or `POST`. |
 | `open(url)` | Opens an `http` or `https` address in the system browser. |
 | `copy(text)` | Writes the system clipboard. |
 | `count(n)` | Receives the number of waiting emails. |
 | `ask(id)` | Opens a new chat with `@newsletter:<id>` in the composer. |
 | `chat(text)` | Opens a new chat with the text in the composer. |
+| `savePrefs(prefs)` | Saves the page preferences (dark mode, original view) in the plugin storage. |
