@@ -653,18 +653,19 @@ const FRAME_HELPER = `(() => {
 /* Three color modes. dark: the email's own dark design, else an inverted email. light: the email's
    light design. original: no change, an email with its own dark design follows the system scheme. */
 const NATIVE_DARK = /\(\s*prefers-color-scheme\s*:\s*dark\s*\)/gi;
+/* An email has its own dark design when it has a dark media query or declares a dark color-scheme
+   (meta or CSS, e.g. "light dark"): then the browser draws its default text light in a dark frame. */
+const hasOwnDark = (html) => /prefers-color-scheme\s*:\s*dark/i.test(html) ||
+  /color-scheme["']?\s*(content\s*=\s*["']|:)[^"';>]*\bdark\b/i.test(html);
 const THEMES = ["dark", "light", "original"];
 const osDark = () => matchMedia("(prefers-color-scheme: dark)").matches;
 /* Does the email show dark in this mode? */
 const shownDark = (mode, native) => mode === "dark" || (mode === "original" && !!native && osDark());
 function frameDoc(html, mode) {
-  const native = NATIVE_DARK.test(html);
-  NATIVE_DARK.lastIndex = 0;
-  const dark = shownDark(mode, native);
-  if (native) {
-    html = html.replace(NATIVE_DARK, dark ? "(min-width:0px)" : "(max-width:-1px)");
-    html = html.replace(/<head[^>]*>/i, (m) => m + `<style>:root{color-scheme:${dark ? "dark" : "light"}!important}</style>`);
-  }
+  const native = hasOwnDark(html), dark = shownDark(mode, native);
+  if (native) html = html.replace(NATIVE_DARK, dark ? "(min-width:0px)" : "(max-width:-1px)");
+  /* Pin the scheme: the page is dark, so an unpinned "light dark" email draws white text on white paper. */
+  const scheme = native && dark ? "dark" : "light";
   /* The email itself runs nothing: every script, handler attribute, javascript: URL and nested
      frame is removed here, and a CSP blocks the rest. On the web the CSP lets FRAME_HELPER run by its nonce. */
   const doc = new DOMParser().parseFromString(html, "text/html");
@@ -683,6 +684,7 @@ function frameDoc(html, mode) {
   head.insertAdjacentHTML("afterbegin", `<meta http-equiv="Content-Security-Policy" content="script-src 'nonce-${nonce}'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <base target="_blank"><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
+:root{color-scheme:${scheme}!important}
 html,body{margin:0!important;padding:0;height:auto!important;min-height:0!important}body{padding:14px 16px!important;max-width:100%;overflow-x:hidden;overflow-wrap:anywhere}
 img{max-width:100%!important;height:auto!important}table{max-width:100%!important}pre{white-space:pre-wrap}
 html.rdark{filter:invert(1) hue-rotate(180deg);background:#fff}
@@ -803,7 +805,7 @@ function setLinks(full) {
 
 function renderFrame(s, m, full) {
   const f = s.frame;
-  m.native = /prefers-color-scheme\s*:\s*dark/i.test(full.html);
+  m.native = hasOwnDark(full.html);
   f.onload = () => { if (s.id === m.id) wireFrame(s); };
   paintSlot(s, m);
   f.srcdoc = frameDoc(full.html, themeFor(m));
