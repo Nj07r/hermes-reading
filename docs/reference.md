@@ -102,4 +102,4 @@ The plugin accepts a message only from its own frame and replies with
 | `count(n)` | Receives the number of waiting emails. |
 | `ask(id)` | Opens a new chat with `@newsletter:<id>` in the composer. |
 | `chat(text)` | Opens a new chat with the text in the composer. |
-| `savePrefs(prefs)` | Saves the page preferences (dark mode, original view) in the plugin storage. |
+| `savePrefs(prefs)` | Saves the page preferences (color mode per sender: dark, light or original) in the plugin storage. |

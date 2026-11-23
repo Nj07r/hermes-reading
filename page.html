@@ -126,6 +126,7 @@ body.idle .acts, body.idle #pos, body.idle #dock { visibility: hidden; }
 @keyframes fadeUp { from { opacity: .0; transform: translateY(5px); } }
 .smeta .rt { font-style: italic; }
 .slot.dark .paper iframe { filter: contrast(.92) brightness(.97) sepia(.03); }
+.slot.orig .paper iframe { filter: none; }
 #empty { position: absolute; inset: 0; overflow-y: auto; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--muted); padding: 40px; text-align: center; min-height: 100%; }
 #empty.on { display: flex; }
 #empty h3 { margin: 6px 0 0; color: var(--text); font-size: 20px; font-weight: 650; letter-spacing: -.01em; }
@@ -277,6 +278,7 @@ body.idle .acts, body.idle #pos, body.idle #dock { visibility: hidden; }
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.12a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/><circle cx="7.5" cy="11" r=".6"/><circle cx="9.5" cy="7" r=".6"/><circle cx="14" cy="6.5" r=".6"/><circle cx="17.5" cy="10" r=".6"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
@@ -309,7 +311,7 @@ body.idle .acts, body.idle #pos, body.idle #dock { visibility: hidden; }
       <span class="pos" id="pos"></span>
       <div class="acts">
         <button class="act ask" data-do="ask" title="Ask Hermes about this email (a)" hidden><svg class="i"><use href="#i-spark"/></svg>Ask Hermes</button>
-        <button class="act" data-do="theme" title="Dark or original colors (t)"><svg class="i"><use href="#i-sun"/></svg></button>
+        <button class="act" data-do="theme" title="Colors: dark, light or original (t)"><svg class="i"><use href="#i-moon"/></svg></button>
         <a class="act" data-do="gmail" href="#" target="_blank" rel="noopener" title="Open in Gmail (o)"><svg class="i"><use href="#i-ext"/></svg>Gmail</a>
         <button class="act" data-do="copy" title="Copy link (c)"><svg class="i"><use href="#i-link"/></svg><span>Copy link</span></button>
         <button class="act del" data-do="del" title="Delete (d)"><svg class="i"><use href="#i-trash"/></svg>Delete</button>
@@ -333,7 +335,7 @@ body.idle .acts, body.idle #pos, body.idle #dock { visibility: hidden; }
       <button class="act ask" data-do="ask" hidden><svg class="i"><use href="#i-spark"/></svg>Ask</button>
       <a class="act" data-do="gmail" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Gmail</a>
       <button class="act" data-do="copy"><svg class="i"><use href="#i-link"/></svg><span>Copy link</span></button>
-      <button class="act" data-do="theme"><svg class="i"><use href="#i-sun"/></svg><span>Original</span></button>
+      <button class="act" data-do="theme"><svg class="i"><use href="#i-moon"/></svg><span>Dark</span></button>
       <button class="act del" data-do="del"><svg class="i"><use href="#i-trash"/></svg>Delete</button>
     </nav>
   </main>
@@ -367,7 +369,7 @@ body.idle .acts, body.idle #pos, body.idle #dock { visibility: hidden; }
     <dt><kbd>a</kbd></dt><dd>Ask Hermes (in Hermes Desktop)</dd>
     <dt><kbd>s</kbd></dt><dd>Senders</dd>
     <dt><kbd>o</kbd></dt><dd>Open in Gmail</dd>
-    <dt><kbd>t</kbd></dt><dd>Dark or original colors</dd>
+    <dt><kbd>t</kbd></dt><dd>Colors: dark, light or original</dd>
     <dt><kbd>space</kbd></dt><dd>Scroll</dd>
     <dt><kbd>r</kbd></dt><dd>Refresh</dd>
     <dt><kbd>esc</kbd></dt><dd>Back to list</dd>
@@ -648,11 +650,17 @@ const FRAME_HELPER = `(() => {
   addEventListener("touchend", end); addEventListener("touchcancel", end);
 })();`;
 
-/* Emails with their own dark design get it switched on or off; the rest get inverted. */
+/* Three color modes. dark: the email's own dark design, else an inverted email. light: the email's
+   light design. original: no change, an email with its own dark design follows the system scheme. */
 const NATIVE_DARK = /\(\s*prefers-color-scheme\s*:\s*dark\s*\)/gi;
-function frameDoc(html, dark) {
+const THEMES = ["dark", "light", "original"];
+const osDark = () => matchMedia("(prefers-color-scheme: dark)").matches;
+/* Does the email show dark in this mode? */
+const shownDark = (mode, native) => mode === "dark" || (mode === "original" && !!native && osDark());
+function frameDoc(html, mode) {
   const native = NATIVE_DARK.test(html);
   NATIVE_DARK.lastIndex = 0;
+  const dark = shownDark(mode, native);
   if (native) {
     html = html.replace(NATIVE_DARK, dark ? "(min-width:0px)" : "(max-width:-1px)");
     html = html.replace(/<head[^>]*>/i, (m) => m + `<style>:root{color-scheme:${dark ? "dark" : "light"}!important}</style>`);
@@ -668,7 +676,7 @@ function frameDoc(html, dark) {
           (/^(href|src|action|xlink:href|background|poster|data)$/.test(n) && /^(javascript|vbscript|data:text\/html)/.test(v))) el.removeAttribute(a.name);
     }
   }
-  if (!native && dark) doc.documentElement.classList.add("rdark");
+  if (!native && mode === "dark") doc.documentElement.classList.add("rdark");
   const nonce = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
   const head = doc.head || doc.documentElement.insertBefore(doc.createElement("head"), doc.body);
   head.insertAdjacentHTML("afterbegin", `<script nonce="${nonce}">${FRAME_HELPER}<\/script>`);
@@ -717,7 +725,7 @@ function loadSlot(s, m) {
   s.id = m.id; s.m = m;
   const ready = S.ready.get(m.id);
   s.sheet.style.cssText = "";
-  s.el.classList.toggle("dark", darkFor(m));
+  paintSlot(s, m);
   s.subj.textContent = m.subject;
   s.subj.hidden = !!ready?.dup;
   s.meta.innerHTML = metaHtml(m, ready);
@@ -777,7 +785,7 @@ function show(i, { enter = 0, settle = 0 } = {}) {
   $("#pos").textContent = `${i + 1} / ${S.view.length}`;
   $("#progress i").style.width = `${((i + 1) / S.view.length) * 100}%`;
   $("#rbar").classList.toggle("scrolled", s.el.scrollTop > 8);
-  setTheme(darkFor(m), { save: false });
+  setTheme(themeFor(m), { save: false });
   setLinks(S.ready.get(m.id));
   loadNeighbours();
   syncTop(s);
@@ -797,7 +805,13 @@ function renderFrame(s, m, full) {
   const f = s.frame;
   m.native = /prefers-color-scheme\s*:\s*dark/i.test(full.html);
   f.onload = () => { if (s.id === m.id) wireFrame(s); };
-  f.srcdoc = frameDoc(full.html, darkFor(m));
+  paintSlot(s, m);
+  f.srcdoc = frameDoc(full.html, themeFor(m));
+}
+function paintSlot(s, m) {
+  const mode = themeFor(m);
+  s.el.classList.toggle("dark", shownDark(mode, m.native));
+  s.el.classList.toggle("orig", mode === "original");
 }
 
 /* FRAME_HELPER fits the email and forwards its input; the page only shows the frame. */
@@ -898,32 +912,41 @@ async function copy() {
 }
 
 function prefs() { if (HOST) return HOST.prefs; try { return JSON.parse(localStorage.getItem("reading.prefs") || "{}"); } catch { return {}; } }
-function darkFor(m) { const p = prefs(); return m && m.email in (p.sender || {}) ? p.sender[m.email] : p.dark !== false; }
+/* Saved modes: "dark" | "light" | "original". Older saves were true (dark) or false (light). */
+const asTheme = (v) => v === true ? "dark" : v === false ? "light" : THEMES.includes(v) ? v : null;
+function themeFor(m) {
+  const p = prefs(), own = m && asTheme((p.sender || {})[m.email]);
+  return own || asTheme(p.theme) || (p.dark === false ? "light" : "dark");
+}
+const nextTheme = () => THEMES[(THEMES.indexOf(document.body.dataset.theme || "dark") + 1) % THEMES.length];
+const THEME_UI = { dark: ["#i-moon", "Dark"], light: ["#i-sun", "Light"], original: ["#i-palette", "Original"] };
 
-/* Dark or original colors: remembered per sender, so a designed newsletter stays in its own colors. */
-function setTheme(dark, { save = true } = {}) {
+/* Colors: remembered per sender, so a designed newsletter stays in its own colors. */
+function setTheme(mode, { save = true } = {}) {
   const m = S.view[S.cur];
   if (save) {
     const p = prefs();
-    if (m) { p.sender = p.sender || {}; p.sender[m.email] = dark; } else p.dark = dark;
+    if (m) { p.sender = p.sender || {}; p.sender[m.email] = mode; } else { p.theme = mode; delete p.dark; }
     if (HOST) HOST.savePrefs(p); else localStorage.setItem("reading.prefs", JSON.stringify(p));
   }
+  document.body.dataset.theme = mode;
+  const dark = shownDark(mode, m?.native), [icon, name] = THEME_UI[mode], after = THEME_UI[nextTheme()][1].toLowerCase();
   document.body.classList.toggle("dark", dark);
   $$('[data-do="theme"]').forEach((b) => {
-    b.querySelector("use").setAttribute("href", dark ? "#i-sun" : "#i-moon");
-    b.title = dark ? `Original colors for ${m ? m.from : "emails"} (t)` : `Dark for ${m ? m.from : "emails"} (t)`;
-    const s = b.querySelector("span"); if (s) s.textContent = dark ? "Original" : "Dark";
+    b.querySelector("use").setAttribute("href", icon);
+    b.title = `${name} colors for ${m ? m.from : "emails"}. Press for ${after} (t)`;
+    const s = b.querySelector("span"); if (s) s.textContent = name;
   });
   const s = curSlot();
-  if (m && s.id === m.id) s.el.classList.toggle("dark", dark);
+  if (m && s.id === m.id) paintSlot(s, m);
   if (save && m?.native && m.full && s.id === m.id) {
     const f = s.frame; f.style.transition = "opacity .14s"; f.classList.remove("on");
     setTimeout(() => { f.style.transition = ""; renderFrame(s, m, m.full); }, 140);
   } else if (s.id && (!m || s.id === m.id) && !m?.native) {
-    s.frame.contentWindow?.postMessage({ rf: 1, t: "dark", on: dark, fade: save }, "*");
+    s.frame.contentWindow?.postMessage({ rf: 1, t: "dark", on: mode === "dark", fade: save }, "*");
   }
   if (save) $$('[data-do="theme"] svg.i').forEach((ic) => ic.animate([{ transform: "rotate(-120deg) scale(.5)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" }));
-  if (save && m) toast(dark ? `Dark for ${m.from} from now on` : `Original colors for ${m.from} from now on`);
+  if (save && m) toast(`${name} colors for ${m.from} from now on`);
 }
 
 function back() {
@@ -953,7 +976,7 @@ document.addEventListener("click", (e) => {
   else if (what === "unsub") unsub();
   else if (what === "ask") ask();
   else if (what === "copy") copy();
-  else if (what === "theme") setTheme(!document.body.classList.contains("dark"));
+  else if (what === "theme") setTheme(nextTheme());
 });
 $("#back").addEventListener("click", back);
 routeLinks(document);
@@ -978,7 +1001,7 @@ function onKey(e) {
   else if (k === "a") ask();
   else if (k === "s") openSenders();
   else if (k === "o" || k === "Enter") { const a = $('.acts [data-do="gmail"]'); if (a.getAttribute("href") !== "#") openUrl(a.href); }
-  else if (k === "t") setTheme(!document.body.classList.contains("dark"));
+  else if (k === "t") setTheme(nextTheme());
   else if (k === "r") load({ quiet: true });
   else if (k === " ") sc.scrollBy({ top: (e.shiftKey ? -1 : 1) * sc.clientHeight * 0.85, behavior: "smooth" });
   else if (k === "Escape") back();
@@ -1371,7 +1394,7 @@ function ask() {
 }
 
 /* ---------- boot ---------- */
-setTheme(darkFor(null), { save: false });
+setTheme(themeFor(null), { save: false });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.loaded && $("#setup").hidden) load({ quiet: true }); });
 $$('[data-do="ask"]').forEach((b) => { b.hidden = !HOST?.ask; });
 boot();

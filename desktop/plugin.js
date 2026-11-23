@@ -11,7 +11,7 @@
  *   count     -> the number of waiting emails (kept for the sidebar)
  *   ask       -> a new chat with "@newsletter:<id>" in the composer (the agent half expands it)
  *   chat      -> a new chat with a prompt in the composer
- *   savePrefs -> keeps the page's dark/original choices (the page has no storage of its own)
+ *   savePrefs -> keeps the page's color choices (dark, light, original) (the page has no storage of its own)
  * Emails render in the page's own nested frames: sanitised, opaque origin, and a CSP that runs only the
  * page's nonce-pinned helper (size, keys, link clicks by postMessage), never the email's own script.
  */

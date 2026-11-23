@@ -23,8 +23,8 @@ Hermes Desktop, and a web app on your phone. Hermes reads along with you.
 - **Unsubscribe in one tap.** Reading uses the sender's one-click unsubscribe (RFC 8058), or
   sends the unsubscribe email for you, and stops routing the sender.
 - **A reader, not a mail client.** Swipe or press `j`/`k` through issues, `d` to delete with
-  Undo, `t` for dark or original colors (remembered per sender). Emails that ship their own dark
-  design keep it.
+  Undo, `t` for dark, light or original colors (remembered per sender). Emails that ship their own dark
+  design keep it. Original shows the email as the sender made it.
 - **Digests with your own agent.** `hermes reading export --since 24h` gives a cron job the day's
   newsletters as Markdown. The bundled skill shows Hermes how to turn them into a text digest or
   an audio brief.

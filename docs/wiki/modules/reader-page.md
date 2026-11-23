@@ -52,13 +52,13 @@ The reader has three slots: previous, current and next. Each slot has a fully re
 
 ## Email frames
 
-`frameDoc(html, dark)` prepares each email for its frame:
+`frameDoc(html, mode)` prepares each email for its frame:
 
 - It removes `script`, `noscript`, `iframe`, `frame`, `frameset`, `object`, `embed`, `applet`, `base`, `form` and `meta[http-equiv]` elements.
 - It removes `on*`, `srcdoc` and `formaction` attributes, and `javascript:`, `vbscript:` and `data:text/html` URLs.
 - It adds a CSP with a random nonce: `script-src 'nonce-...'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'`.
 - It adds `FRAME_HELPER`, the only script with the nonce.
-- If the email has a `prefers-color-scheme: dark` media query, it turns that query on or off. Else, dark mode inverts the email with a CSS filter.
+- It applies the color mode: `dark`, `light` or `original`. If the email has a `prefers-color-scheme: dark` media query, `dark` turns that query on, `light` turns it off and `original` follows the system color scheme. Else, `dark` inverts the email with a CSS filter, and `light` and `original` show the email as it is. The page puts a soft contrast filter on dark frames in `dark` mode only.
 
 The frame has `sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"` with no `allow-same-origin`, so it has an opaque origin.
 
@@ -85,7 +85,7 @@ The page sends `top` (scroll position) and `dark` (theme change) back to the fra
 | `a` | Ask Hermes (Desktop) |
 | `s` | Senders panel |
 | `o`, `Enter` | Open in Gmail |
-| `t` | Dark or original colours, saved per sender |
+| `t` | Next color mode (dark, light, original), saved per sender |
 | `r` | Refresh |
 | `space` | Scroll. `shift` + `space` scrolls up. |
 | `Escape` | Back to the list |
