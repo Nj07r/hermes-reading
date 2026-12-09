@@ -60,9 +60,12 @@ const bridge = {
     if (!/^[a-z_]+$/.test(String(name)) || !['GET', 'POST'].includes(method)) {
       return Promise.reject(new Error('Reading: bad call'))
     }
+    // Always POST with a JSON body: ctx.rest sends the JSON content type (the route's
+    // cross-site guard) only when there is a body, and a GET has none (Hermes 1.0 Webapp
+    // answered 403 "missing X-... header"). Reads accept POST; the body is ignored there.
     return pluginCtx.rest(`/call/${name}?id=${encodeURIComponent(String(id ?? ''))}`, {
-      method,
-      body,
+      method: 'POST',
+      body: method === 'POST' ? body || {} : {},
       timeoutMs: 120_000
     })
   },
